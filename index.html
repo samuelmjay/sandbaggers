@@ -12,6 +12,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&display=swap" rel="stylesheet">
 <style>
   html, body { margin: 0; height: 100%; background: #0a2240; overflow: hidden;
     font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
@@ -22,28 +24,53 @@
     color: #fff; padding: 24px; line-height: 1.5; }
   #msg button { margin-top: 14px; font: inherit; font-weight: 700; padding: 10px 18px; border: 0;
     border-radius: 8px; background: #d50032; color: #fff; }
-  #tip { display: none; background: #fff; color: #10213a; border-top: 3px solid #d50032;
-    padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); font-size: 15px; line-height: 1.45; }
-  #tip b { color: #003c80; }
-  #tip .row { display: flex; gap: 10px; align-items: flex-start; }
-  #tip .txt { flex: 1; }
-  #tip button { font: inherit; font-weight: 700; border: 0; border-radius: 8px; padding: 8px 12px; }
-  #tipClose { background: #e5e7eb; color: #10213a; }
-  #tipInstall { background: #0a2240; color: #fff; margin-top: 8px; display: none; }
+  #dim { position: fixed; inset: 0; background: rgba(17,24,22,.58); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #sheet { position: fixed; left: 0; right: 0; bottom: 0; max-width: 520px; margin: 0 auto; box-sizing: border-box;
+    background: #FAF6E7; color: #152421; border-radius: 22px 22px 0 0; border-top: 4px solid #EAB63E;
+    padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); transition: transform .3s ease-out;
+    max-height: 92%; overflow-y: auto; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  body.sheet-open #dim { opacity: 1; pointer-events: auto; }
+  body.sheet-open #sheet { transform: none; }
+  #sheet .grab { width: 44px; height: 5px; border-radius: 3px; background: #cfc9b6; margin: 0 auto 14px; }
+  #sheet .head { display: flex; gap: 12px; align-items: center; }
+  #sheet .head img { width: 54px; height: 54px; background: #fff; border: 1px solid #e7e2d3; border-radius: 13px; }
+  #sheet .kick { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #b24a3c; }
+  #sheet h2 { margin: 2px 0 0; font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif; font-weight: 800;
+    font-size: 25px; line-height: 1.02; text-transform: uppercase; }
+  #sheet p { margin: 10px 0 0; font-size: 14px; line-height: 1.4; color: #3d4a47; }
+  #vidBox { display: none; margin-top: 12px; border-radius: 14px; overflow: hidden; background: #365952; text-align: center; }
+  #vid { display: block; margin: 0 auto; height: 44vh; max-height: 420px; max-width: 100%; }
+  #sheet button { font: inherit; border: 0; cursor: pointer; width: 100%; box-sizing: border-box; }
+  #sheet .gold { display: none; min-height: 52px; margin-top: 12px; border-radius: 12px; background: #EAB63E; color: #111;
+    font-family: "Barlow Condensed", "Arial Narrow", Arial, sans-serif; font-weight: 800; font-size: 21px; text-transform: uppercase; }
+  #sheet .line { display: none; min-height: 50px; margin-top: 10px; border-radius: 12px; background: none;
+    border: 2px solid #355952; color: #355952; font-size: 15px; font-weight: 700; }
+  #sheetClose { min-height: 44px; margin-top: 4px; background: none; font-size: 14px; font-weight: 700; color: #355952; }
+  #sheet .foot { margin: 2px 0 0; font-size: 11.5px; color: #58616b; text-align: center; }
+  #sheet a { color: #355952; font-weight: 700; }
 </style>
 </head>
 <body>
 <div id="wrap">
   <iframe id="app" title="Sandbaggers Ball" allow="clipboard-write"></iframe>
   <div id="msg"><div><div id="msgText"></div><button id="retry" type="button">Try again</button></div></div>
-  <div id="tip" role="region" aria-label="Add to Home Screen">
-    <div class="row">
-      <div class="txt" id="tipText"></div>
-      <button id="tipClose" type="button">Not now</button>
-    </div>
-    <button id="tipInstall" type="button">Install Sandbaggers Ball</button>
-  </div>
 </div>
+<div id="dim"></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="head">
+    <img src="icons/icon-192.png" alt="">
+    <div><div class="kick">GET THE APP</div><h2 id="sheetTitle">Add Sandbaggers to your Home Screen</h2></div>
+  </div>
+  <p>Opens full screen like an app. No App Store.</p>
+  <div id="vidBox"><video id="vid" playsinline muted controls preload="none"></video></div>
+  <p id="steps"></p>
+  <button id="btnInstall" class="gold" type="button">Install</button>
+  <button id="btnShow" class="gold" type="button">Show me how</button>
+  <button id="btnWatch" class="line" type="button">&#9654;&nbsp; Watch how (10 sec)</button>
+  <button id="sheetClose" type="button">Not now</button>
+  <p class="foot" id="foot"></p>
+</section>
 <script src="config.js"></script>
 <script>
 (function () {
@@ -51,10 +78,7 @@
   var frame = document.getElementById("app");
   var msg = document.getElementById("msg");
   var msgText = document.getElementById("msgText");
-  var tip = document.getElementById("tip");
-  var tipText = document.getElementById("tipText");
-  var tipInstall = document.getElementById("tipInstall");
-  var mem = {};
+    var mem = {};
 
   // Storage can be unavailable in private browsing, so fall back to memory.
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }
@@ -72,38 +96,66 @@
   window.addEventListener("online", load);
   load();
 
-  // Install help: shown in the browser only, never once it runs from the home screen.
+  // Install help. Shown in the browser only, never once the app runs from the Home Screen icon.
+  // "Not now" hides it; after MAX_SHOWS dismissals it stops for good. install.html keeps the videos.
+  var MAX_SHOWS = 3, KEY = "sb-install-dismissals";
+  var HELP = {
+    "iphone-safari": { secs: 12, steps: "<b>Three dots</b>, then <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>." },
+    "iphone-chrome": { secs: 10, steps: "<b>Share</b> (in the address bar), then <b>Add to Home Screen</b>, then <b>Add</b>." },
+    "android-chrome": { secs: 10, steps: "<b>Three dots</b>, then <b>Add to Home screen</b>, then <b>Install</b>." }
+  };
   var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   var ua = navigator.userAgent;
   var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  var dismissed = get("sb-tip-dismissed") === "1";
+  var android = /Android/.test(ua);
+  var kind = ios ? (/CriOS|FxiOS|EdgiOS/.test(ua) ? "iphone-chrome" : "iphone-safari") : "android-chrome";
+  var $ = function (id) { return document.getElementById(id); };
+  var vid = $("vid"), deferred = null, open = false;
+  function dismissals() { return parseInt(get(KEY) || "0", 10) || 0; }
 
-  document.getElementById("tipClose").addEventListener("click", function () {
-    tip.style.display = "none"; set("sb-tip-dismissed", "1");
-  });
-
-  if (!standalone && !dismissed && ios) {
-    var safari = !/CriOS|FxiOS|EdgiOS/.test(ua);
-    tipText.innerHTML = safari
-      ? "<b>Put Sandbaggers Ball on your Home Screen:</b> tap the Share button, then <b>Add to Home Screen</b>."
-      : "<b>Put Sandbaggers Ball on your Home Screen:</b> open the menu, tap <b>Share</b>, then <b>Add to Home Screen</b>.";
-    tip.style.display = "block";
+  function showVideo(play) {
+    $("vidBox").style.display = "block"; $("btnShow").style.display = "none"; $("btnWatch").style.display = "none";
+    if (play) { var p = vid.play(); if (p && p.catch) p.catch(function () {}); }
   }
-
-  // Android and desktop Chrome offer a real install prompt.
-  var deferred = null;
-  window.addEventListener("beforeinstallprompt", function (e) {
-    e.preventDefault(); deferred = e;
-    if (standalone || dismissed) return;
-    tipText.innerHTML = "<b>Install Sandbaggers Ball</b> to open it from your Home Screen like any other app.";
-    tipInstall.style.display = "inline-block"; tip.style.display = "block";
-  });
-  tipInstall.addEventListener("click", function () {
+  function openSheet(force) {
+    if (open || standalone || (!force && dismissals() >= MAX_SHOWS)) return;
+    var h = HELP[kind];
+    vid.poster = "videos/" + kind + ".jpg"; vid.src = "videos/" + kind + ".mp4";
+    $("steps").innerHTML = h.steps;
+    $("btnInstall").style.display = deferred ? "block" : "none";
+    if (deferred) { $("btnWatch").style.display = "block"; $("btnWatch").innerHTML = "&#9654;&nbsp; Watch how (" + h.secs + " sec)"; }
+    else { $("vidBox").style.display = "block"; $("btnShow").style.display = "block"; }
+    var left = MAX_SHOWS - dismissals() - 1;
+    $("foot").innerHTML = (force || left <= 0 ? "" : "We will remind you " + left + " more time" + (left === 1 ? "" : "s") + ". ") +
+      'The videos are always at <a href="install.html">Install help</a>.';
+    document.body.classList.add("sheet-open"); $("sheet").setAttribute("aria-hidden", "false"); open = true;
+  }
+  function closeSheet(count) {
+    if (!open) return;
+    document.body.classList.remove("sheet-open"); $("sheet").setAttribute("aria-hidden", "true"); open = false;
+    try { vid.pause(); } catch (e) {}
+    if (count) set(KEY, String(dismissals() + 1));
+  }
+  $("sheetClose").addEventListener("click", function () { closeSheet(true); });
+  $("dim").addEventListener("click", function () { closeSheet(true); });
+  $("btnShow").addEventListener("click", function () { showVideo(true); });
+  $("btnWatch").addEventListener("click", function () { showVideo(true); });
+  $("btnInstall").addEventListener("click", function () {
     if (!deferred) return;
     deferred.prompt();
-    deferred.userChoice.then(function () { deferred = null; tip.style.display = "none"; });
+    deferred.userChoice.then(function (c) { deferred = null; if (c && c.outcome === "accepted") closeSheet(false); else $("btnInstall").style.display = "none"; });
   });
-  window.addEventListener("appinstalled", function () { tip.style.display = "none"; });
+
+  // Android and desktop Chrome offer a real install prompt; hold it for the Install button.
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e;
+    if (open) { $("btnInstall").style.display = "block"; }
+    else if (!ios && !android) openSheet(false);   // desktop: only worth showing when one-tap install exists
+  });
+  window.addEventListener("appinstalled", function () { closeSheet(false); });
+  // The league app (inside the frame) can ask for the help again, for example from The Rules.
+  window.addEventListener("message", function (e) { if (e.data === "sb-install-help") openSheet(true); });
+  if (ios || android) setTimeout(function () { openSheet(false); }, 1500);
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
