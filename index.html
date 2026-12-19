@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sandbaggers Ball</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2240">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sandbaggers">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #0a2240; overflow: hidden;
+    font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  #wrap { position: fixed; inset: 0; display: flex; flex-direction: column;
+    padding-top: env(safe-area-inset-top); box-sizing: border-box; background: #0a2240; }
+  #app { flex: 1; width: 100%; border: 0; background: #f3f4f6; display: block; }
+  #msg { flex: 1; display: none; align-items: center; justify-content: center; text-align: center;
+    color: #fff; padding: 24px; line-height: 1.5; }
+  #msg button { margin-top: 14px; font: inherit; font-weight: 700; padding: 10px 18px; border: 0;
+    border-radius: 8px; background: #d50032; color: #fff; }
+  #tip { display: none; background: #fff; color: #10213a; border-top: 3px solid #d50032;
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); font-size: 15px; line-height: 1.45; }
+  #tip b { color: #003c80; }
+  #tip .row { display: flex; gap: 10px; align-items: flex-start; }
+  #tip .txt { flex: 1; }
+  #tip button { font: inherit; font-weight: 700; border: 0; border-radius: 8px; padding: 8px 12px; }
+  #tipClose { background: #e5e7eb; color: #10213a; }
+  #tipInstall { background: #0a2240; color: #fff; margin-top: 8px; display: none; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <iframe id="app" title="Sandbaggers Ball" allow="clipboard-write"></iframe>
+  <div id="msg"><div><div id="msgText"></div><button id="retry" type="button">Try again</button></div></div>
+  <div id="tip" role="region" aria-label="Add to Home Screen">
+    <div class="row">
+      <div class="txt" id="tipText"></div>
+      <button id="tipClose" type="button">Not now</button>
+    </div>
+    <button id="tipInstall" type="button">Install Sandbaggers Ball</button>
+  </div>
+</div>
+<script src="config.js"></script>
+<script>
+(function () {
+  var cfg = window.SANDBAGGERS_CONFIG || {};
+  var frame = document.getElementById("app");
+  var msg = document.getElementById("msg");
+  var msgText = document.getElementById("msgText");
+  var tip = document.getElementById("tip");
+  var tipText = document.getElementById("tipText");
+  var tipInstall = document.getElementById("tipInstall");
+  var mem = {};
+
+  // Storage can be unavailable in private browsing, so fall back to memory.
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } }
+
+  function show(text) {
+    frame.style.display = "none"; msg.style.display = "flex"; msgText.textContent = text;
+  }
+  function load() {
+    if (!cfg.appUrl) { show("The league app link has not been added yet (config.js)."); return; }
+    if (!navigator.onLine) { show("You are offline. Sandbaggers Ball needs a connection."); return; }
+    msg.style.display = "none"; frame.style.display = "block"; frame.src = cfg.appUrl;
+  }
+  document.getElementById("retry").addEventListener("click", load);
+  window.addEventListener("online", load);
+  load();
+
+  // Install help: shown in the browser only, never once it runs from the home screen.
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var ua = navigator.userAgent;
+  var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var dismissed = get("sb-tip-dismissed") === "1";
+
+  document.getElementById("tipClose").addEventListener("click", function () {
+    tip.style.display = "none"; set("sb-tip-dismissed", "1");
+  });
+
+  if (!standalone && !dismissed && ios) {
+    var safari = !/CriOS|FxiOS|EdgiOS/.test(ua);
+    tipText.innerHTML = safari
+      ? "<b>Put Sandbaggers Ball on your Home Screen:</b> tap the Share button, then <b>Add to Home Screen</b>."
+      : "<b>Put Sandbaggers Ball on your Home Screen:</b> open the menu, tap <b>Share</b>, then <b>Add to Home Screen</b>.";
+    tip.style.display = "block";
+  }
+
+  // Android and desktop Chrome offer a real install prompt.
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e;
+    if (standalone || dismissed) return;
+    tipText.innerHTML = "<b>Install Sandbaggers Ball</b> to open it from your Home Screen like any other app.";
+    tipInstall.style.display = "inline-block"; tip.style.display = "block";
+  });
+  tipInstall.addEventListener("click", function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; tip.style.display = "none"; });
+  });
+  window.addEventListener("appinstalled", function () { tip.style.display = "none"; });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
