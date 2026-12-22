@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Baby Jesus's Birthday Bash</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Christmas Day fantasy football. Pick 9 players under the cap, $10 to play. Entries lock Friday, December 25 at 11:00 AM MT.">
+<meta name="theme-color" content="#D0141B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Baby Jesus's Birthday Bash">
+<meta property="og:title" content="Baby Jesus's Birthday Bash">
+<meta property="og:description" content="Christmas Day fantasy football. Pick 9 players under the cap, $10 to play. Entries lock Friday, December 25 at 11:00 AM MT.">
+<meta property="og:url" content="https://samuelmjay.github.io/sandbaggers/bash/">
+<meta property="og:image" content="https://samuelmjay.github.io/sandbaggers/bash/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jesus and Santa Claus sharing a high five">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://samuelmjay.github.io/sandbaggers/bash/share.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #B80E15; overflow: hidden; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  #msg { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 24px; }
+  #msg a { color: #fff; font-weight: 700; }
+</style>
+</head>
+<body>
+<!-- The contest itself runs on Google Apps Script. This page only gives the link a name and a picture, then shows the contest. -->
+<div id="msg"><p>Loading the contest. If nothing appears, <a id="direct" href="https://script.google.com/macros/s/AKfycbzBnX2WJNAG-a_ok2ZrQ7shFsbrXbQXzIT4ElS-jJbKJ6TB1pGoVEESrAbQCl2ak6VQ/exec">open it here</a>.</p></div>
+<iframe id="app" title="Baby Jesus's Birthday Bash" allow="clipboard-write"></iframe>
+<script>
+  var APP = "https://script.google.com/macros/s/AKfycbzBnX2WJNAG-a_ok2ZrQ7shFsbrXbQXzIT4ElS-jJbKJ6TB1pGoVEESrAbQCl2ak6VQ/exec";
+  document.getElementById("app").src = APP + (location.search || "");
+</script>
+</body>
+</html>
