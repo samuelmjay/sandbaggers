@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sandbaggers Playoff Pick 'Em</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="NFL playoff fantasy football. New lineup every round, $50,000 cap, $10 to play.">
+<meta name="theme-color" content="#14231B">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Playoffs">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sandbaggers Playoff Pick 'Em">
+<meta property="og:description" content="NFL playoff fantasy football. New lineup every round, $50,000 cap, $10 to play.">
+<meta property="og:url" content="https://samuelmjay.github.io/sandbaggers/playoffs/">
+<meta property="og:image" content="https://samuelmjay.github.io/sandbaggers/playoffs/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Goalposts on a football field with the words Sandbaggers Playoff Pick 'Em">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #14231B; overflow: hidden; font: 16px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  #wrap { position: fixed; inset: 0; display: flex; flex-direction: column; box-sizing: border-box; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  iframe { flex: 1; width: 100%; border: 0; background: #fff; display: block; }
+  #msg { flex: 1; display: none; align-items: center; justify-content: center; text-align: center; color: #fff; padding: 24px; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; min-height: 44px; padding: 0 16px; background: #FFD426; color: #14231B; }
+  #tip { display: none; align-items: center; gap: 12px; background: #14231B; color: #fff; padding: 10px 14px; font-size: 15px; }
+  #tip div { flex: 1; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="tip"><div id="tipText"></div><button id="tipBtn" type="button">Got it</button></div>
+  <div id="msg"><div><p id="msgText"></p><button id="retry" type="button">Try again</button></div></div>
+</div>
+<script src="config.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, url = window.PLAYOFFS_APP_URL, frame = null;
+  function say(t) { if (frame) { frame.remove(); frame = null; } $("msg").style.display = "flex"; $("msgText").textContent = t; }
+  // The frame is made fresh on every load. A frame written into the page can come back blank after a reload on iPhone Chrome (seen Dec 25, 2026).
+  function load() {
+    if (!url) return say("The contest link has not been added yet.");
+    if (!navigator.onLine) return say("You are offline. The contest needs a connection.");
+    $("msg").style.display = "none"; if (frame) frame.remove();
+    frame = document.createElement("iframe"); frame.title = "Sandbaggers Playoff Pick 'Em"; frame.name = "app" + Date.now(); frame.src = url; $("wrap").appendChild(frame);
+  }
+  $("retry").onclick = load; window.addEventListener("online", function () { if (!frame) load(); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) load(); });
+  load();
+
+  // One-time Home Screen tip, in a phone browser only.
+  var KEY = "playoffs-tip", ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua), android = /Android/.test(ua), seen = false, ask = null;
+  try { seen = !!localStorage.getItem(KEY); } catch (e) {}
+  function done() { $("tip").style.display = "none"; try { localStorage.setItem(KEY, "1"); } catch (e) {} }
+  if (!seen && (ios || android) && !matchMedia("(display-mode: standalone)").matches && !navigator.standalone) {
+    $("tipText").textContent = ios ? "Make it an app: tap Share, then Add to Home Screen. Do it before you sign in." : "Make it an app: open the browser menu, then Add to Home screen.";
+    $("tip").style.display = "flex";
+  }
+  $("tipBtn").onclick = function () { if (ask) { ask.prompt(); ask = null; } done(); };
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); if (!seen) { ask = e; $("tipText").textContent = "Put the contest on your Home Screen."; $("tipBtn").textContent = "Install"; } });
+})();
+</script>
+</body>
+</html>
